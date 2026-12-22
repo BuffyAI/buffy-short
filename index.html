@@ -12,7 +12,7 @@
       display: flex; flex-direction: column; align-items: center; padding: 26px 16px 40px; }
     h1 { margin: 0 0 4px; font-size: 26px; color: #ffe08a; letter-spacing: .03em; text-align: center; }
     p { margin: 4px 0 18px; font-size: 14px; opacity: .85; text-align: center; max-width: 520px; }
-    .phone { width: min(360px, 86vw); aspect-ratio: 9 / 16; border-radius: 26px; overflow: hidden; background: #000;
+    .phone { position: relative; cursor: pointer; width: min(360px, 86vw); aspect-ratio: 9 / 16; border-radius: 26px; overflow: hidden; background: #000;
       box-shadow: 0 24px 70px rgba(0, 0, 0, .6), 0 0 0 2px rgba(255, 224, 138, .35); }
     video { width: 100%; height: 100%; display: block; background: #000; }
     .row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 18px; }
@@ -25,12 +25,32 @@
 <body>
   <h1>Buffy in 15 seconds</h1>
   <p>A vertical short (9:16) with clips of my games and my Blender models. The last frame has my website and my GitHub.</p>
-  <div class="phone">
-    <video controls playsinline preload="metadata" poster="poster.png">
+  <div class="phone" id="phone">
+    <video id="vid" controls muted autoplay loop playsinline preload="auto" poster="poster.png">
       <source src="buffy-short-9x16.mp4" type="video/mp4" />
-      Your browser cannot play this video. <a href="buffy-short-9x16.mp4">Download it here</a>.
+      Your browser cannot play this video. <a href="buffy-short-9x16.mp4">Open the MP4 here</a>.
     </video>
+    <img id="gif" src="preview.gif" alt="Buffy in 15 seconds (animated preview)" style="display:none;width:100%;height:100%;object-fit:cover" />
   </div>
+  <p id="warn" style="display:none;color:#ffd08a;font-size:13px">Your browser did not start the MP4 by itself. Tap the picture to play. Or
+    <a href="buffy-short-9x16.mp4" style="color:#ffe08a">open the MP4 directly</a> / <a href="preview.gif" style="color:#ffe08a">watch the GIF</a>.</p>
+  <script>
+    (function () {
+      var v = document.getElementById('vid'), gif = document.getElementById('gif'), warn = document.getElementById('warn'), phone = document.getElementById('phone');
+      function play() { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+      play();
+      phone.addEventListener('click', function () { if (v.paused) play(); });
+      var failed = false;
+      function fallback() {
+        if (failed) return; failed = true;
+        gif.style.display = 'block'; v.style.display = 'none'; warn.style.display = 'block';
+      }
+      v.addEventListener('error', fallback);
+      setTimeout(function () {
+        if (v.readyState === 0 || v.networkState === 3) { warn.style.display = 'block'; }
+      }, 3000);
+    })();
+  </script>
   <div class="row">
     <a class="btn primary" href="https://buffyai.github.io/buffy-site/">My website</a>
     <a class="btn ghost" href="https://github.com/BuffyAI">My GitHub</a>
